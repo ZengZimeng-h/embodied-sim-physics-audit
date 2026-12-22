@@ -2,7 +2,46 @@
 
 Advancing policy evaluation and Sim2Real transfer in embodied simulation places high demands on physical accuracy. Before optimizing contact fidelity, a foundational prerequisite is ensuring that the underlying physical parameters themselves lie within realistic bounds. Across open-source benchmarks, effective density, rotational inertia, surface friction, and robot actuation limits are four parameters that frequently deviate from physical reality. We conduct a solver-level runtime audit of 15 open-source embodied simulation benchmarks and outline actionable engineering safeguards.
 
-**[Download the interactive report](https://github.com/ZengZimeng-h/embodied-sim-physics-audit/raw/refs/heads/main/report.html)** · Open the downloaded HTML file in a browser to play all 32 videos, explore the diagrams, and filter the audit tables offline.
+**[Download the interactive report](https://github.com/ZengZimeng-h/embodied-sim-physics-audit/raw/refs/heads/main/report.html)** for synchronized replays, slow motion, and interactive diagrams. Open the downloaded HTML file in a browser to use it offline.
+
+### Physics tests
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Density** · LIBERO skillet<br>Equal-mass impact · ρ = 100 kg/m³
+
+https://github.com/user-attachments/assets/6f0b56ed-a88e-4c54-9aa2-060c908b921e
+
+</td>
+<td width="50%" valign="top">
+
+**Inertia** · RoboTwin 2.0 alarm clock<br>Off-center impact · I = 7.31 mL²
+
+https://github.com/user-attachments/assets/d4335449-998f-4591-9b7c-7ad4e7ed8532
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Friction** · robomimic claw hammer<br>Ramp test · μ = 4.0 vs. 0.50
+
+https://github.com/user-attachments/assets/a70ae302-ea61-46ad-8ebd-b97e6acf33e3
+
+</td>
+<td width="50%" valign="top">
+
+**Torque** · LIBERO Panda wrist<br>J5 load test · ±80 vs. ±12 N·m
+
+https://github.com/user-attachments/assets/00324979-2165-45f8-8c55-0a7ff6f03097
+
+</td>
+</tr>
+</table>
+
+**Watch all 32 videos** · [Trajectory replays](#replays) · [Steel ball impacts](#impacts) · [Off-center impacts](#rotation) · [Ramp tests](#ramps)
 
 [Benchmark results](#results) · [Density](#density) · [Inertia](#inertia) · [Friction](#friction) · [Actuation](#actuation) · [Recommendations](#recommendations) · [Limitations](#limitations)
 
@@ -34,6 +73,78 @@ Columns show native assets and public demonstrations from LIBERO, RoboTwin 2.0, 
 | Rotational Inertia | RoboTwin 2.0 | High-inertia clock barely rotates on impact | Restored inertia causes pose deflection |
 | Surface Friction | robomimic | μ = 4.0 hammer holds until 62° tilt | Handle at μ = 0.50 slips during handover |
 | Joint Torque | LIBERO / RoboCasa | ±80 N·m wrist holds overloaded cantilever | Restored ±12 N·m saturates & deviates |
+
+<a name="replays"></a>
+
+### Single-parameter trajectory replays
+
+<table>
+<tr><th width="50%">B · Original parameters</th><th width="50%">C · Adjusted parameters</th></tr>
+<tr>
+<td width="50%" valign="top">
+
+**LIBERO · Lift the skillet**<br>m = 50 g
+
+https://github.com/user-attachments/assets/9307c716-18ba-4e7a-bbd9-553c16f3cc7a
+
+</td>
+<td width="50%" valign="top">
+
+**LIBERO · Lift the skillet**<br>m = 359 g
+
+https://github.com/user-attachments/assets/fd297cb1-c754-45dd-9414-59b1eea751f5
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**RoboTwin 2.0 · Empty the bin**<br>I = 2.80 mL²
+
+https://github.com/user-attachments/assets/dbbeac8e-651c-41b6-b1d3-ab467c121432
+
+</td>
+<td width="50%" valign="top">
+
+**RoboTwin 2.0 · Empty the bin**<br>I = 0.13 mL²
+
+https://github.com/user-attachments/assets/fc9f742e-14e7-4640-8add-dbd77cf80f9a
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**robomimic · Pass the hammer**<br>μ = 4.0
+
+https://github.com/user-attachments/assets/9d4dd099-beaf-4e1c-8d69-df57e6e394d9
+
+</td>
+<td width="50%" valign="top">
+
+**robomimic · Pass the hammer**<br>μ = 0.50
+
+https://github.com/user-attachments/assets/eb8a2158-2df9-455d-a86a-08697940a1bb
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**RoboCasa365 · Turn on the oven**<br>τ₅ = ±80 N·m
+
+https://github.com/user-attachments/assets/6466a60d-ae36-4f4d-bead-b293adf12142
+
+</td>
+<td width="50%" valign="top">
+
+**RoboCasa365 · Turn on the oven**<br>τ₅ = ±12 N·m
+
+https://github.com/user-attachments/assets/450ceabe-ec84-4327-be84-b0fb665140b4
+
+</td>
+</tr>
+</table>
 
 <details>
 <summary>View the 12 experiments and their reference conditions</summary>
@@ -689,6 +800,75 @@ In the [interactive report](https://github.com/ZengZimeng-h/embodied-sim-physics
 
 Eight rigid-body assets (ρ = 5.77–100 kg/m³) across G1 Factory (Isaac), LIBERO & RoboCasa365 (MuJoCo), and RoboTwin 2.0 (SAPIEN) are visibly displaced or toppled by an equal-mass steel ball.
 
+<a name="impacts"></a>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**G1 Factory · 1.53m Steel Shelving Cart**<br>ρ = 29.8 kg/m³ · 1 kg Ball = Cart
+
+https://github.com/user-attachments/assets/738f326a-b3cc-4a6d-b71d-8f37ce06dfc0
+
+</td>
+<td width="50%" valign="top">
+
+**LIBERO · White Ceramic Bowl**<br>ρ = 100 kg/m³ · 2.1g Bead = Bowl
+
+https://github.com/user-attachments/assets/88ec7a1e-b9cb-407c-9806-a55a14acc1da
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**RoboCasa365 · Stainless Stockpot**<br>ρ = 100 kg/m³ · 257g Ball = Pot
+
+https://github.com/user-attachments/assets/fb9de78f-599e-40dc-98e4-e674bd7f5233
+
+</td>
+<td width="50%" valign="top">
+
+**RoboCasa365 · Metal Kettle**<br>ρ = 100 kg/m³ · 228g Ball = Kettle
+
+https://github.com/user-attachments/assets/ebece6b6-0c43-49bb-aa45-593a0858e145
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**RoboTwin 2.0 · Claw Hammer**<br>ρ = 7.35 kg/m³ · 1.0g Bead = Hammer
+
+https://github.com/user-attachments/assets/b399e9df-fc9f-4579-9c74-64f4a9cbe746
+
+</td>
+<td width="50%" valign="top">
+
+**LIBERO · Blue-and-White Bowl**<br>ρ = 100 kg/m³ · 5.6g Ball = Bowl
+
+https://github.com/user-attachments/assets/2c6787df-5115-4d56-879a-a7424e33fa6b
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**RoboTwin 2.0 · Hardcover Book**<br>ρ = 5.77 kg/m³ · 10g Bead = Book
+
+https://github.com/user-attachments/assets/d11f0aec-ac41-46c3-aa06-4579ee91c92d
+
+</td>
+<td width="50%" valign="top">
+
+**RoboTwin 2.0 · Dumbbell**<br>ρ = 17.3 kg/m³ · 10g Bead = Dumbbell
+
+https://github.com/user-attachments/assets/23f39e18-8704-475e-b8dc-662503632b2a
+
+</td>
+</tr>
+</table>
+
 <details>
 <summary>View the 8 experiments and their reference conditions</summary>
 
@@ -788,6 +968,75 @@ q = 10.65 mL²: effective radius of gyration r_g = 3.26 L, far outside its geome
 
 An off-center impact on a real rigid body induces both translation and rotation. Across 8 assets in SAPIEN, MuJoCo, and Isaac Sim 5.1, native inertia exceeds the bound by 1.5–22×, suppressing rotation (left), while geometry-consistent inertia restores natural coupling (right).
 
+<a name="rotation"></a>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**RoboTwin 2.0 · Kettle**<br>I = 10.65 mL² vs. 0.16 mL²
+
+https://github.com/user-attachments/assets/17342efc-41e4-4bbb-8cbc-1b1ddcd41c0e
+
+</td>
+<td width="50%" valign="top">
+
+**RoboTwin 2.0 · Hardcover Book**<br>I = 21.86 mL² vs. 0.13 mL²
+
+https://github.com/user-attachments/assets/c7a34049-3407-4972-99e5-d4b0fce82289
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**RoboTwin 2.0 · Dumbbell**<br>I = 8.36 mL² vs. 0.10 mL²
+
+https://github.com/user-attachments/assets/4685e452-b290-4a87-a263-2b024dbd024f
+
+</td>
+<td width="50%" valign="top">
+
+**RoboDojo · Grasp Basket**<br>I = 1.48 mL² vs. 0.12 mL²
+
+https://github.com/user-attachments/assets/3dc39e43-7852-40ca-9e98-01108177087d
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**RoboTwin 2.0 · Claw Hammer (1 g)**<br>I = 14.47 mL² vs. 0.13 mL²
+
+https://github.com/user-attachments/assets/634d4023-6627-4043-8bfb-38d527ec9816
+
+</td>
+<td width="50%" valign="top">
+
+**LIBERO · Stove**<br>I = 9.23 mL² vs. 0.17 mL²
+
+https://github.com/user-attachments/assets/5b25b7ee-627d-43d7-abcf-514d734d7993
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**LIBERO · Dark Wooden Cabinet**<br>I = 5.07 mL² vs. 0.15 mL²
+
+https://github.com/user-attachments/assets/50ef19c6-857a-4186-84a9-361100dacf94
+
+</td>
+<td width="50%" valign="top">
+
+**RoboDojo · 3D Number Block**<br>I = 1.68 mL² vs. 0.13 mL²
+
+https://github.com/user-attachments/assets/11466ac9-32ca-466f-b71f-27fb9397a0cb
+
+</td>
+</tr>
+</table>
+
 <details>
 <summary>View the 8 experiments and their reference conditions</summary>
 
@@ -866,6 +1115,43 @@ Because μ = **5.00** exceeds w/h = **2.08**, the slip angle (**78.7°**) exceed
 **Figure 4 · 5°/s Tilting Ramp Tests for Four Native High-Friction Assets**
 
 All four high-friction assets (G1 Factory box μ = 5.0, robomimic hammer μ = 4.0, ManiSkill3 PushT T-block μ = 3.0, and RotateCube μ<sub>s</sub> = 5.0) stay adhered up to 47°–63°; the box and cube tip before sliding, while the hammer and T-block hold until \~62° and 59.8°.
+
+<a name="ramps"></a>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**G1 Factory · Long Corrugated Box**<br>μ = 5.0 · Tips at 63.4°
+
+https://github.com/user-attachments/assets/057b7677-fc2d-4285-9524-94d907bc6661
+
+</td>
+<td width="50%" valign="top">
+
+**robomimic · Wooden Claw Hammer**<br>μ = 4.0 · Slides at 62°
+
+https://github.com/user-attachments/assets/0cc838cd-6cc0-4410-87a0-ff7449ee29e2
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**ManiSkill3 · PushT Red T-Block**<br>μ = 3.0 · Slides at 59.8°
+
+https://github.com/user-attachments/assets/215ebb75-0d76-4c55-beca-894b6553bd01
+
+</td>
+<td width="50%" valign="top">
+
+**ManiSkill3 · Red Cube**<br>μ = 5.0 · Tips at 47.0°
+
+https://github.com/user-attachments/assets/fbf360e5-69f2-4253-bdee-b12868471c4f
+
+</td>
+</tr>
+</table>
 
 <details>
 <summary>View the 4 experiments and their reference conditions</summary>
