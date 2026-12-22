@@ -2,7 +2,9 @@
 
 Advancing policy evaluation and Sim2Real transfer in embodied simulation places high demands on physical accuracy. Before optimizing contact fidelity, a foundational prerequisite is ensuring that the underlying physical parameters themselves lie within realistic bounds. Across open-source benchmarks, effective density, rotational inertia, surface friction, and robot actuation limits are four parameters that frequently deviate from physical reality. We conduct a solver-level runtime audit of 15 open-source embodied simulation benchmarks and outline actionable engineering safeguards.
 
-**[Download the interactive report](https://github.com/ZengZimeng-h/embodied-sim-physics-audit/raw/refs/heads/main/report.html)** for synchronized replays, slow motion, and interactive diagrams. Open the downloaded HTML file in a browser to use it offline.
+**[Open the interactive report](https://zengzimeng-h.github.io/embodied-sim-physics-audit/)** · [Download the offline HTML](https://github.com/ZengZimeng-h/embodied-sim-physics-audit/raw/refs/heads/main/report.html)
+
+Watch synchronized replays in slow motion, adjust the physics parameters, and filter the audit tables in your browser.
 
 ### Physics tests
 
